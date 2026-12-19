@@ -86,6 +86,8 @@ one('.fold').onclick=e=>{
 };
 one('.search').ontoggle=()=>{if(active?.dataset.id==='0')dismiss()};
 function menu(open){
+  document.body.classList.toggle('menu-open',open);
+  if(open){one('.language').open=false;one('.search').open=false;}
   one('#mainnav').classList.toggle('open',open);
   one('.menu').setAttribute('aria-expanded',String(open));
 }
@@ -95,13 +97,34 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#mainnav a')||!e.target.closest('.navigation')){menu(false);one('.language').open=false}
 });
 const links=all('.chapters a');
+let highlighted,locked;
+function highlight(a){
+  if(highlighted===a)return;
+  highlighted?.removeAttribute('aria-current');
+  highlighted=a;
+  if(!a)return;
+  a.setAttribute('aria-current','location');
+  if(chapters.scrollWidth>chapters.clientWidth){
+    const dock=document.body.classList.contains('docked')?one('.float-tools').offsetWidth:0;
+    const dx=a.getBoundingClientRect().left-chapters.getBoundingClientRect().left;
+    chapters.scrollLeft+=dx-(chapters.clientWidth-dock-a.offsetWidth)/2;
+  }
+}
+const release=()=>{locked=null;update()};
+window.addEventListener('scrollend',release);
+for(const evt of ['wheel','touchstart','keydown'])window.addEventListener(evt,()=>locked=null,{passive:true});
 const orderedSections=all('main > section.chapter');
 function update(){
   positionNote();
   const limit=review.offsetHeight+chapters.offsetHeight+45;
   const here=orderedSections.filter(section=>section.getBoundingClientRect().top<=limit).at(-1);
   const current=here?links.find(a=>a.hash==='#'+here.id):links[0];
-  links.forEach(a=>a===current?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
+  const docked=scrollY>innerHeight*1.25&&chapters.getBoundingClientRect().top<=review.offsetHeight+1&&chapters.getBoundingClientRect().top>=review.offsetHeight-1;
+  const changed=document.body.classList.contains('docked')!==docked;
+  document.body.classList.toggle('docked',docked);
+  one('.float-up').hidden=!docked;
+  if(changed){highlighted?.removeAttribute('aria-current');highlighted=null}
+  highlight(locked||current);
 }
 const sizes=new ResizeObserver(()=>{
   root.style.setProperty('--bar',review.offsetHeight+'px');
@@ -111,7 +134,13 @@ const sizes=new ResizeObserver(()=>{
 sizes.observe(review);sizes.observe(chapters);
 window.addEventListener('scroll',update,{passive:true});
 window.addEventListener('resize',update);
-all('.chapters a').forEach(a=>a.addEventListener('click',()=>dismiss()));
+let releaseTimer;
+links.forEach(a=>a.addEventListener('click',e=>{
+  dismiss();
+  if(e.metaKey||e.ctrlKey||e.shiftKey)return;
+  highlight(locked=a);
+  clearTimeout(releaseTimer);releaseTimer=setTimeout(release,850);
+}));
 all('.paging').forEach(controls=>{
   const cases=[...controls.nextElementSibling.children];
   let index=0;
@@ -138,37 +167,12 @@ if(!reduce.matches&&'IntersectionObserver' in window){
       if(reduce.matches)continue;
       if(target.matches('.steps li')){
         target.classList.add('arrived');
-      }else if(target.matches('.metric')){
-        const end=+target.textContent,start=performance.now();
-        const count=now=>{
-          const fraction=Math.min(1,(now-start)/550);
-          target.textContent=reduce.matches?end:Math.round(end*(1-(1-fraction)**3));
-          if(fraction<1&&!reduce.matches)requestAnimationFrame(count);
-        };
-        requestAnimationFrame(count);
       }else target.classList.add('arrive');
     }
   });
   all('.hero>figure,.chapter>:not(.steps),.suggest,.steps li').forEach((el,i)=>{
     const order=el.matches('.steps li')?Array.from(el.parentElement.children).indexOf(el)%4:i%3;
-    el.style.setProperty('--delay',order*70+'ms');
+    el.style.setProperty('--delay',order*18+'ms');
     appear.observe(el);
   });
-  const walker=document.createTreeWalker(one('main'),NodeFilter.SHOW_TEXT);
-  const pieces=[];
-  while(walker.nextNode()){
-    const node=walker.currentNode;
-    if(!node.parentElement.closest('mark, .missing')&&/\d+ (?=國|領域|萬位|個步驟|大核心優勢|個問題)/.test(node.data))pieces.push(node);
-  }
-  for(const piece of pieces){
-    const nodes=piece.data.split(/(\d+)(?= (?:國|領域|萬位|個步驟|大核心優勢|個問題))/).map((str,i)=>{
-      if(i%2===0)return str;
-      const num=document.createElement('span');
-      num.className='metric';
-      num.textContent=str;
-      appear.observe(num);
-      return num;
-    });
-    piece.replaceWith(...nodes);
-  }
 }

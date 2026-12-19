@@ -110,6 +110,7 @@
     updateLabel();
     const side=create('div','faq-title'), heading=faq.querySelector('.heading');
     faq.prepend(side);side.append(heading,toggle);
+    const stack=create('div','faq-stack');stack.append(...answers);faq.append(stack);
   }
   for(const list of all('.contact .plain')){
     const boxes=[...list.querySelectorAll('input')];

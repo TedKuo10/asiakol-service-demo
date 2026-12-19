@@ -406,12 +406,12 @@ body{overflow-x:clip}
   .chapters .why{width:34px}
 }
 @media(prefers-reduced-motion:no-preference){
-  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  @keyframes rise{from{opacity:.94;transform:translateY(7px)}to{opacity:1;transform:none}}
   @keyframes fade{from{opacity:0}to{opacity:1}}
   @keyframes grow{from{transform:scaleX(0)}to{transform:none}}
   @keyframes down{from{transform:scaleY(0)}to{transform:none}}
-  .arrive{animation:rise .42s ease-out var(--delay) backwards}
-  .arrived .dot{animation:rise .32s ease-out var(--delay) backwards}
+  .arrive{animation:rise .21s ease-out var(--delay) backwards}
+  .arrived .dot{animation:rise .21s ease-out var(--delay) backwards}
   .arrived:before{animation:grow .36s ease-out calc(var(--delay) + 90ms) backwards}
   .cards li,.cta,.why,.chapters a,.paging button{transition:background-color .16s,color .16s}
   #explain[open]{animation:fade .16s ease-out}
