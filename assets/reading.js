@@ -26,7 +26,7 @@
   marks.forEach((mark,i)=>{
     mark.id='pending-'+(i+1);
     const row=mark.closest('li,article,details');
-    const heading=row?.querySelector('h3,summary')||mark.closest('section').querySelector('h2');
+    const heading=row?.querySelector('h3,summary')||mark.closest('section').querySelector('h1,h2');
     const a=item(mark.id,label(heading),mark.textContent);
     a.dataset.number=String(i+1);
     pending.append(a);
@@ -161,4 +161,3 @@
     draw(h,/篩選|評測/.test(title)?'scope':/主題/.test(title)?'talk':/寄送/.test(title)?'ship':/輿情/.test(title)?'signal':/風格/.test(title)?'style':null);
   });
 })();
-
