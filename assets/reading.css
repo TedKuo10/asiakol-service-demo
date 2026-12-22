@@ -2,7 +2,7 @@
 .guide,.filters,.guide-head,.prepared,.actions,.resources h3,.exit-guide{display:flex;align-items:center}
 .guide{gap:7px;white-space:nowrap}
 .total{color:#453c25;background:#ffeda0;display:inline-grid;place-items:center;border-radius:50%;min-width:20px;line-height:20px;font-weight:700;font-size:13px}
-.guide:hover,.home:hover,.doc:hover,.tools summary:hover{color:#ffdfdc}
+.guide:hover,a.home:hover,.doc:hover,.tools summary:hover{color:#ffdfdc}
 #guide{color:var(--ink);background:white;width:min(94vw,580px);max-width:none;max-height:84dvh;padding:0;border:0;border-radius:16px;overscroll-behavior:contain}
 #guide[open]{display:flex;flex-direction:column}
 #guide::backdrop{background:#14191c78}
